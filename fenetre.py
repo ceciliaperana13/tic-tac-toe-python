@@ -1,6 +1,6 @@
 import pygame
 import sys
-import players
+
 pygame.init()
 
 WIDTH = 500
