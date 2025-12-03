@@ -15,7 +15,7 @@ BLUE = (0, 0, 255)
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Tic-Tac-Toe")
 
-# Charger l'image de fond pour le menu
+# image menu
 background_title = pygame.image.load("./ressources/unnamed2.webp")
 background_title = pygame.transform.scale(background_title, (WIDTH, HEIGHT))
 
@@ -39,6 +39,9 @@ def ia_facile(plateau):
     if cases_vides:
         return random.choice(cases_vides)
     return None
+
+#IA difficile 
+
 
 # draw board
 def draw_lines():

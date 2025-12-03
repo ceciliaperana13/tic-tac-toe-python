@@ -73,3 +73,7 @@ for tour in range(9):
 
 else:
     print(" Match nul !")
+
+
+    #implementation IA facile et difficle mode grid
+    
