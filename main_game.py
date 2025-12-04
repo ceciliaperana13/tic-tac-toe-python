@@ -5,8 +5,8 @@ import random
 pygame.init()
 
 # ressources graphiques
-WIDTH = 500
-HEIGHT = 500
+WIDTH = 600
+HEIGHT = 600
 LINE_WIDTH = 10
 LINE_COLOR = (255, 255, 255)
 BG_COLOR = (23, 145, 135)
@@ -87,7 +87,7 @@ def get_hard_ai_minimax_move(board):
             best_move=(x,y)
             if best_score==1: break
     return best_move
-
+#revoire IA difficile revalariser les note de ligne
 def get_hard_ai_move(board):
     """IA difficile avec blocage et centre premier tour"""
     lines = [
@@ -111,7 +111,7 @@ def get_hard_ai_move(board):
 
     #  Bloquer le joueur
     for line in lines:
-        values = [board[y][x] for x,y in line]
+        values = [board[y][x] for x,y in line] #
         if values.count(1) == 2 and values.count(None) == 1:
             index = values.index(None)
             x,y = line[index]
