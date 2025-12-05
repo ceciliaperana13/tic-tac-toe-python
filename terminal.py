@@ -19,8 +19,8 @@ def check_win(grille, joueur):
         if row.count(joueur) == 3:
             return True
     # colonnes
-    for c in range(3):
-        if grille[0][c] == grille[1][c] == grille[2][c] == joueur:
+    for col in range(3):
+        if grille[0][col] == grille[1][col] == grille[2][col] == joueur:
             return True
 
     # diagonales
@@ -75,5 +75,5 @@ else:
     print(" Match nul !")
 
 
-    #implementation IA facile et difficle mode grid
+    #implementation IA facile et difficle 
     
