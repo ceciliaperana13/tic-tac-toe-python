@@ -1,79 +1,157 @@
+import random
+
 morpion = [
     [".", ".", "."],
     [".", ".", "."],
     [".", ".", "."]
 ]
 
-
-# affichage
 def afficher(grille):
     for ligne in grille:
         print(" ".join(ligne))
     print()
 
-
-
 def check_win(grille, joueur):
-    # Lignes
     for row in grille:
         if row.count(joueur) == 3:
             return True
-    # colonnes
-    for c in range(3):
-        if grille[0][c] == grille[1][c] == grille[2][c] == joueur:
+    for col in range(3):
+        if grille[0][col] == grille[1][col] == grille[2][col] == joueur:
             return True
-
-    # diagonales
     if grille[0][0] == grille[1][1] == grille[2][2] == joueur:
         return True
     if grille[0][2] == grille[1][1] == grille[2][0] == joueur:
         return True
-
     return False
 
+def coups_possibles(grille):
+    libres = []
+    for i in range(3):
+        for j in range(3):
+            if grille[i][j] == ".":
+                libres.append((i, j))
+    return libres
 
+def ia_facile(grille):
+    return random.choice(coups_possibles(grille))
+
+SCORES = {"O": 1, "X": -1, "NUL": 0}
+
+def etat_jeu(grille):
+    if check_win(grille, "X"): return "X"
+    if check_win(grille, "O"): return "O"
+    for i in range(3):
+        for j in range(3):
+            if grille[i][j] == ".":
+                return None
+    return "NUL"
+
+def minimax(grille, joueur):
+    resultat = etat_jeu(grille)
+    if resultat is not None:
+        return SCORES[resultat], None
+
+    if joueur == "O":
+        meilleur_score = -999
+        meilleur_coup = None
+        for i, j in coups_possibles(grille):
+            grille[i][j] = "O"
+            score, _ = minimax(grille, "X")
+            grille[i][j] = "."
+            if score > meilleur_score:
+                meilleur_score = score
+                meilleur_coup = (i, j)
+        return meilleur_score, meilleur_coup
+    else:
+        meilleur_score = 999
+        meilleur_coup = None
+        for i, j in coups_possibles(grille):
+            grille[i][j] = "X"
+            score, _ = minimax(grille, "O")
+            grille[i][j] = "."
+            if score < meilleur_score:
+                meilleur_score = score
+                meilleur_coup = (i, j)
+        return meilleur_score, meilleur_coup
+
+def ia_difficile(grille):
+    _, coup = minimax(grille, "O")
+    return coup
+
+def get_input_player(grille, current_player):
+    while True:
+        try:
+            ligne = int(input(f"Joueur {current_player} - Ligne (0-2) : "))
+            colonne = int(input(f"Joueur {current_player} - Colonne (0-2) : "))
+
+            if ligne not in range(3) or colonne not in range(3):
+                print("❌ Position invalide (0, 1 ou 2 seulement).")
+                continue
+            if grille[ligne][colonne] != ".":
+                print("❌ Cette case est déjà prise.")
+                continue
+            return ligne, colonne
+        except ValueError:
+            print("❌ Entre un nombre (0, 1 ou 2).")
+
+# === CHOIX MODE EN PREMIER 
+print("🎮=== MORPION ULTIMATE ===")
+print("1 = Humain vs IA Facile")
+print("2 = Humain vs IA Difficile ⭐")
+print("3 = Joueur vs Joueur")
+
+while True:
+    try:
+        mode = input("\n👉 CHOISIS TON MODE (1, 2 ou 3) : ").strip()
+        mode = mode.replace(" ", "")  # enlève les espaces
+        
+        if mode not in ["1", "2", "3"]:
+            print("❌ Tape 1, 2 ou 3 seulement !")
+            continue
+        break
+    except:
+        print("❌ Erreur, tape 1, 2 ou 3.")
+
+print(f"✅ Mode {mode} sélectionné !")
+
+# === DÉBUT PARTIE ===
+morpion = [
+    [".", ".", "."],
+    [".", ".", "."],
+    [".", ".", "."]
+]
 
 afficher(morpion)
-
 current_player = "X"
 
 for tour in range(9):
-    print(f"Tour {tour + 1} — Joueur {current_player}")
+    print(f"\n🔥 Tour {tour + 1} — {current_player}")
 
-    # demande position
-    while True:
-        try:
-            ligne = int(input("Ligne (0-2) : "))
-            colonne = int(input("Colonne (0-2) : "))
-
-            if ligne not in range(3) or colonne not in range(3):
-                print("Position invalide.")
-                continue
-
-            if morpion[ligne][colonne] != ".":
-                print(" Cette case est déjà prise.")
-                continue
-
-            break
-
-        except ValueError:
-            print(" entre un nombre.")
-
+    if mode == "3":  # Joueur vs Joueur
+        ligne, colonne = get_input_player(morpion, current_player)
+    elif current_player == "O":  # IA joue
+        print("🤖 Tour de l'IA...")
+        if mode == "1":
+            ligne, colonne = ia_facile(morpion)
+        else:  # mode 2
+            ligne, colonne = ia_difficile(morpion)
+        print(f"IA joue en [{ligne},{colonne}]")
+    else:  # Humain joue
+        ligne, colonne = get_input_player(morpion, current_player)
 
     morpion[ligne][colonne] = current_player
     afficher(morpion)
 
-
     if check_win(morpion, current_player):
-        print(f"Le joueur {current_player} a gagné !")
+        print(f"🎉 {current_player} a GAGNÉ !")
         break
 
-    # Changement de joueur
     current_player = "O" if current_player == "X" else "X"
-
 else:
-    print(" Match nul !")
+    print("🤝 Match NUL !")
 
-
-    #implementation IA facile et difficle mode grid
-    
+# Rejouer ?
+rejouer = input("\n🔄 Rejouer ? (o/n) : ").strip().lower()
+if rejouer == "o":
+    print("🔄 Redémarrage...")
+    exec(open(__file__).read())  # relance le script
