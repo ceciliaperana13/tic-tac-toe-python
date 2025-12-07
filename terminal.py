@@ -11,7 +11,7 @@ def afficher(grille):
         print(" ".join(ligne))
     print()
 
-def check_win(grille, joueur):
+def verifier_victoire(grille, joueur):
     for row in grille:
         if row.count(joueur) == 3:
             return True
@@ -38,8 +38,8 @@ def ia_facile(grille):
 SCORES = {"O": 1, "X": -1, "NUL": 0}
 
 def etat_jeu(grille):
-    if check_win(grille, "X"): return "X"
-    if check_win(grille, "O"): return "O"
+    if verifier_victoire(grille, "X"): return "X"
+    if verifier_victoire(grille, "O"): return "O"
     for i in range(3):
         for j in range(3):
             if grille[i][j] == ".":
@@ -78,11 +78,11 @@ def ia_difficile(grille):
     _, coup = minimax(grille, "O")
     return coup
 
-def get_input_player(grille, current_player):
+def obtenir_saisie_joueur(grille, joueur_actuel):
     while True:
         try:
-            ligne = int(input(f"Joueur {current_player} - Ligne (0-2) : "))
-            colonne = int(input(f"Joueur {current_player} - Colonne (0-2) : "))
+            ligne = int(input(f"Joueur {joueur_actuel} - Ligne (0-2) : "))
+            colonne = int(input(f"Joueur {joueur_actuel} - Colonne (0-2) : "))
 
             if ligne not in range(3) or colonne not in range(3):
                 print("❌ Position invalide (0, 1 ou 2 seulement).")
@@ -95,7 +95,7 @@ def get_input_player(grille, current_player):
             print("❌ Entre un nombre (0, 1 ou 2).")
 
 # === CHOIX MODE EN PREMIER 
-print("🎮=== MORPION ULTIMATE ===")
+print("=== MORPION ULTIMATE ===")
 print("1 = Humain vs IA Facile")
 print("2 = Humain vs IA Difficile ⭐")
 print("3 = Joueur vs Joueur")
@@ -122,14 +122,14 @@ morpion = [
 ]
 
 afficher(morpion)
-current_player = "X"
+joueur_actuel = "X"
 
 for tour in range(9):
-    print(f"\n🔥 Tour {tour + 1} — {current_player}")
+    print(f"\n🔥 Tour {tour + 1} — {joueur_actuel}")
 
     if mode == "3":  # Joueur vs Joueur
-        ligne, colonne = get_input_player(morpion, current_player)
-    elif current_player == "O":  # IA joue
+        ligne, colonne = obtenir_saisie_joueur(morpion, joueur_actuel)
+    elif joueur_actuel == "O":  # IA joue
         print("🤖 Tour de l'IA...")
         if mode == "1":
             ligne, colonne = ia_facile(morpion)
@@ -137,21 +137,21 @@ for tour in range(9):
             ligne, colonne = ia_difficile(morpion)
         print(f"IA joue en [{ligne},{colonne}]")
     else:  # Humain joue
-        ligne, colonne = get_input_player(morpion, current_player)
+        ligne, colonne = obtenir_saisie_joueur(morpion, joueur_actuel)
 
-    morpion[ligne][colonne] = current_player
+    morpion[ligne][colonne] = joueur_actuel
     afficher(morpion)
 
-    if check_win(morpion, current_player):
-        print(f"🎉 {current_player} a GAGNÉ !")
+    if verifier_victoire(morpion, joueur_actuel):
+        print(f"🎉 {joueur_actuel} a GAGNÉ !")
         break
 
-    current_player = "O" if current_player == "X" else "X"
+    joueur_actuel = "O" if joueur_actuel == "X" else "X"
 else:
     print("🤝 Match NUL !")
 
-# Rejouer ?
+# Rejouer 
 rejouer = input("\n🔄 Rejouer ? (o/n) : ").strip().lower()
 if rejouer == "o":
     print("🔄 Redémarrage...")
-    exec(open(__file__).read())  # relance le script
+    exec(open(__file__).read())  

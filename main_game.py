@@ -21,7 +21,7 @@ background_title = pygame.image.load("./ressources/unnamed2.webp")
 background_title = pygame.transform.scale(background_title, (WIDTH, HEIGHT))
 
 
-# ===== FONCTIONS DE CRÉATION D'ÉTAT =====
+# ===== FONCTIONS  =====
 
 def create_board():
     """Crée une grille vide 3x3"""
