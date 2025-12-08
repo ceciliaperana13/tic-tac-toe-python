@@ -24,7 +24,7 @@ background_title = pygame.transform.scale(background_title, (WIDTH, HEIGHT))
 # ===== FONCTIONS  =====
 
 def create_board():
-    """Crée une grille vide 3x3"""
+    
     return [[None, None, None] for _ in range(3)]
 
 
@@ -61,7 +61,7 @@ def get_easy_ai_move(board):
 
 
 def check_winner_internal(board_state):
-    """Vérifie le gagnant pour une board donnée (pour minimax)"""
+    """Vérifie le gagnant """
     # Lignes
     for y in range(3):
         if board_state[y][0] == board_state[y][1] == board_state[y][2] and board_state[y][0] is not None:

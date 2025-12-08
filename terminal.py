@@ -1,11 +1,5 @@
 import random
 
-morpion = [
-    [".", ".", "."],
-    [".", ".", "."],
-    [".", ".", "."]
-]
-
 def afficher(grille):
     for ligne in grille:
         print(" ".join(ligne))
@@ -94,64 +88,68 @@ def obtenir_saisie_joueur(grille, joueur_actuel):
         except ValueError:
             print("❌ Entre un nombre (0, 1 ou 2).")
 
-# === CHOIX MODE EN PREMIER 
-print("=== MORPION ULTIMATE ===")
-print("1 = Humain vs IA Facile")
-print("2 = Humain vs IA Difficile ⭐")
-print("3 = Joueur vs Joueur")
+def choisir_mode():
+    print("\n=== MORPION ULTIMATE ===")
+    print("1 = Humain vs IA Facile")
+    print("2 = Humain vs IA Difficile ⭐")
+    print("3 = Joueur vs Joueur")
+    
+    while True:
+        try:
+            mode = input("\n👉 CHOISIS TON MODE (1, 2 ou 3) : ").strip()
+            mode = mode.replace(" ", "")  
+            
+            if mode not in ["1", "2", "3"]:
+                print("❌ Tape 1, 2 ou 3 seulement !")
+                continue
+            return mode
+        except:
+            print("❌ Erreur, tape 1, 2 ou 3.")
 
-while True:
-    try:
-        mode = input("\n👉 CHOISIS TON MODE (1, 2 ou 3) : ").strip()
-        mode = mode.replace(" ", "")  # enlève les espaces
-        
-        if mode not in ["1", "2", "3"]:
-            print("❌ Tape 1, 2 ou 3 seulement !")
-            continue
-        break
-    except:
-        print("❌ Erreur, tape 1, 2 ou 3.")
-
-print(f"✅ Mode {mode} sélectionné !")
-
-# === DÉBUT PARTIE ===
-morpion = [
-    [".", ".", "."],
-    [".", ".", "."],
-    [".", ".", "."]
-]
-
-afficher(morpion)
-joueur_actuel = "X"
-
-for tour in range(9):
-    print(f"\n🔥 Tour {tour + 1} — {joueur_actuel}")
-
-    if mode == "3":  # Joueur vs Joueur
-        ligne, colonne = obtenir_saisie_joueur(morpion, joueur_actuel)
-    elif joueur_actuel == "O":  # IA joue
-        print("🤖 Tour de l'IA...")
-        if mode == "1":
-            ligne, colonne = ia_facile(morpion)
-        else:  # mode 2
-            ligne, colonne = ia_difficile(morpion)
-        print(f"IA joue en [{ligne},{colonne}]")
-    else:  # Humain joue
-        ligne, colonne = obtenir_saisie_joueur(morpion, joueur_actuel)
-
-    morpion[ligne][colonne] = joueur_actuel
+def jouer_partie(mode):
+    morpion = [
+        [".", ".", "."],
+        [".", ".", "."],
+        [".", ".", "."]
+    ]
+    
+    print(f"\n✅ Mode {mode} sélectionné !")
     afficher(morpion)
+    joueur_actuel = "X"
 
-    if verifier_victoire(morpion, joueur_actuel):
-        print(f"🎉 {joueur_actuel} a GAGNÉ !")
+    for tour in range(9):
+        print(f"\n🔥 Tour {tour + 1} — {joueur_actuel}")
+
+        if mode == "3":  # Joueur vs Joueur
+            ligne, colonne = obtenir_saisie_joueur(morpion, joueur_actuel)
+        elif joueur_actuel == "O":  # IA joue
+            print("🤖 Tour de l'IA...")
+            if mode == "1":
+                ligne, colonne = ia_facile(morpion)
+            else:  # mode 2
+                ligne, colonne = ia_difficile(morpion)
+            print(f"IA joue en [{ligne},{colonne}]")
+        else:  # Humain joue
+            ligne, colonne = obtenir_saisie_joueur(morpion, joueur_actuel)
+
+        morpion[ligne][colonne] = joueur_actuel
+        afficher(morpion)
+
+        if verifier_victoire(morpion, joueur_actuel):
+            print(f"🎉 {joueur_actuel} a GAGNÉ !")
+            return
+
+        joueur_actuel = "O" if joueur_actuel == "X" else "X"
+    else:
+        print("🤝 Match NUL !")
+
+# === BOUCLE PRINCIPALE ===
+while True:
+    mode = choisir_mode()
+    jouer_partie(mode)
+    
+    rejouer = input("\n🔄 Rejouer ? (oui/non) : ").strip().lower()
+    if rejouer != "oui":
+        print("👋 Merci d'avoir joué ! À bientôt !")
         break
-
-    joueur_actuel = "O" if joueur_actuel == "X" else "X"
-else:
-    print("🤝 Match NUL !")
-
-# Rejouer 
-rejouer = input("\n🔄 Rejouer ? (o/n) : ").strip().lower()
-if rejouer == "o":
-    print("🔄 Redémarrage...")
-    exec(open(__file__).read())  
+    print("\n" + "="*30)
